@@ -1,0 +1,39 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+/auth.json
+*.pem
+*.key
+*.p12
+
+# Dependencies and generated assets
+/vendor/
+/node_modules/
+/public/build/
+/public/hot
+/public/storage
+/public/assets/campaigns/
+/bootstrap/ssr/
+
+# Local databases and exports
+/database/*.sqlite*
+/database/*.db*
+/database/*.sql
+/database/sql/
+
+# Tests and editor files
+/.phpunit.cache/
+/.phpunit.result.cache
+/.phpactor.json
+/.fleet/
+/.idea/
+/.nova/
+/.vscode/
+/.zed/
+/Homestead.json
+/Homestead.yaml
+/npm-debug.log
+/yarn-error.log
+/.DS_Store
+/Thumbs.db
