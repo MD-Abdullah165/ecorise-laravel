@@ -32,7 +32,11 @@ For an existing installation, keep its `.env` and application key. Back up the d
 
 Checkout uses **bKash Sandbox**. Set the `BKASH_SANDBOX_*` values in your local `.env` to enable test payments. Sandbox payments stay out of funding totals in the main application. A separate instance configured with the `bkash-demo` environment can use its own database and include test donations in demo totals. [bKash Demo Merchant Portal](https://merchantdemo.sandbox.bka.sh/)
 
-The donation register filters by payment reference, status, and date. The CSV export follows those filters and contains payment references and record IDs. Members can print receipts for their own completed payments.
+The donation register filters by campaign, payment reference, status, and date. Its CSV export contains transaction references, record IDs, and available phone numbers. Members can print receipts for their own completed payments.
+
+Administrators can open **Reports** to view completed BDT collections by campaign and day, using the local display time zone. The report separates recorded collections from sandbox test payments. It includes payment references and phone numbers, and supports downloads as a three-sheet Excel workbook or a PDF. Older records use the original donation date and, when available, the member's current contact number. New donations retain the contact supplied at checkout and the verified wallet number when it is provided by bKash.
+
+The Excel exporter requires PHP's ZIP and XMLReader extensions (in addition to the application's existing PHP requirements).
 
 ## Tests
 

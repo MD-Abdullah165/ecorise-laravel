@@ -19,6 +19,7 @@ class FilterDonationsRequest extends FormRequest
     {
         return [
             'reference' => ['nullable', 'string', 'max:100'],
+            'campaign_id' => ['nullable', 'integer', 'exists:campaigns,id'],
             'status' => ['nullable', Rule::in(Support::STATUSES)],
             'from' => ['nullable', 'date_format:Y-m-d'],
             'to' => ['nullable', 'date_format:Y-m-d', Rule::when($this->filled('from'), 'after_or_equal:from')],

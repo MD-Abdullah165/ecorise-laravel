@@ -41,6 +41,7 @@ class SupportController extends Controller
         $validated = $request->validate([
             'gateway' => ['nullable', Rule::in([Support::BKASH_SANDBOX])],
             'campaign_id' => ['required', 'integer', 'exists:campaigns,id'],
+            'donor_phone' => ['required', 'string', 'regex:/^\\+?[0-9]{7,15}$/'],
             'amount' => [
                 'required', 'numeric', 'decimal:0,2',
                 'min:'.BkashSandboxService::MIN_AMOUNT,
@@ -58,6 +59,7 @@ class SupportController extends Controller
             return Support::create([
                 'user_id' => $request->user()->id,
                 'campaign_id' => $campaign->id,
+                'donor_phone' => $validated['donor_phone'],
                 'amount' => number_format((float) $validated['amount'], 2, '.', ''),
                 'tran_id' => 'ECO-'.strtoupper(Str::random(10)).'-'.time(),
                 'status' => 'pending',

@@ -22,6 +22,7 @@
         <div class="panel metric">
             <dt>Completed donations in BDT</dt>
             <dd>৳{{ number_format((float) $totalDonations, 2) }}</dd>
+            <a href="{{ route('admin.reports.index') }}">Collection reports <span aria-hidden="true">↗</span></a>
         </div>
     </dl>
 

@@ -38,6 +38,7 @@
                                 <td>
                                     <div class="row-actions">
                                         <a class="button button-outline button-small" href="{{ route('admin.campaigns.edit', $campaign) }}">Edit</a>
+                                        <a class="button button-outline button-small" href="{{ route('admin.reports.index', ['campaign_id' => $campaign->id]) }}">Report</a>
                                         @if ($archived)
                                             <form method="post" action="{{ route('admin.campaigns.restore', $campaign) }}">
                                                 @csrf

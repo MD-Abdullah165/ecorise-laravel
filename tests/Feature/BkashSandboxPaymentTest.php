@@ -53,6 +53,7 @@ class BkashSandboxPaymentTest extends TestCase
                 'currency' => 'BDT',
                 'amount' => '18.27',
                 'trxId' => 'demo-bank-reference',
+                'customerMsisdn' => '01000000001',
             ]),
         ]);
 
@@ -77,6 +78,7 @@ class BkashSandboxPaymentTest extends TestCase
             'campaign_id' => $campaign->id,
             'amount' => '18.27',
             'gateway' => 'sslcommerz',
+            'donor_phone' => '01000000002',
         ])->assertSessionHasErrors('gateway');
         $this->assertDatabaseEmpty('support');
         $this->get('/payment/success')->assertNotFound();
@@ -84,10 +86,17 @@ class BkashSandboxPaymentTest extends TestCase
         $this->post(route('support.store'), [
             'campaign_id' => $campaign->id,
             'amount' => '18.27',
+        ])->assertSessionHasErrors('donor_phone');
+        $this->assertDatabaseEmpty('support');
+        $this->post(route('support.store'), [
+            'campaign_id' => $campaign->id,
+            'amount' => '18.27',
+            'donor_phone' => '01000000002',
         ])->assertRedirect($checkoutUrl);
 
         $donation = Support::sole();
         $this->assertSame('pending', $donation->status);
+        $this->assertSame('01000000002', $donation->donor_phone);
         Http::assertSent(fn (Request $request) => $request->url() === $base.'payment/create'
             && $request['amount'] === '18.27' && $request['merchantInvoiceNumber'] === $donation->tran_id
             && $request['callbackURL'] === route('payment.bkash.callback'));
@@ -103,6 +112,8 @@ class BkashSandboxPaymentTest extends TestCase
 
         $this->assertSame('completed', $donation->refresh()->status);
         $this->assertSame('demo-bank-reference', $donation->bank_tran_id);
+        $this->assertSame('01000000001', $donation->payer_phone);
+        $this->assertNotNull($donation->paid_at);
         $this->assertSame($expectedTotal, $campaign->refresh()->raised_amount);
         $dashboard = $this->get(route('dashboard'))->assertOk()->assertSee('bKash Sandbox');
         $dashboard->assertViewHas('totalDonated', fn ($amount) => (float) $amount === ($environment === 'bkash-demo' ? 18.27 : 0.0));

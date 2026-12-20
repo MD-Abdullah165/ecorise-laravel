@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminCampaignController;
+use App\Http\Controllers\Admin\AdminCollectionReportController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminDonationController;
 use App\Http\Controllers\Admin\AdminUserController;
@@ -56,6 +57,9 @@ Route::middleware(['auth', 'active', 'auth.session'])->group(function () {
         Route::get('/', [AdminDashboardController::class, 'index'])->name('home');
         Route::get('/donations', [AdminDonationController::class, 'index'])->name('donations.index');
         Route::get('/donations/export', [AdminDonationController::class, 'export'])->name('donations.export');
+        Route::get('/reports', [AdminCollectionReportController::class, 'index'])->name('reports.index');
+        Route::get('/reports/excel', [AdminCollectionReportController::class, 'excel'])->name('reports.excel');
+        Route::get('/reports/pdf', [AdminCollectionReportController::class, 'pdf'])->name('reports.pdf');
         Route::resource('campaigns', AdminCampaignController::class)->except('show');
         Route::patch('/campaigns/{campaign}/restore', [AdminCampaignController::class, 'restore'])->name('campaigns.restore');
         Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');

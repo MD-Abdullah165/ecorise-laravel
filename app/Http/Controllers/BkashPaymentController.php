@@ -41,6 +41,8 @@ class BkashPaymentController extends Controller
         $payment = $gateway->complete($support);
         $amount = $payment['amount'] ?? null;
         $reference = $payment['trxId'] ?? null;
+        $payerPhone = $payment['customerMsisdn'] ?? null;
+        $payerPhone = is_string($payerPhone) && preg_match('/^\\+?[0-9]{7,15}$/D', $payerPhone) ? $payerPhone : null;
 
         $matchesDonation = ($payment['transactionStatus'] ?? null) === 'Completed'
             && ($payment['paymentId'] ?? null) === $support->gateway_payment_id
@@ -49,7 +51,7 @@ class BkashPaymentController extends Controller
             && is_numeric($amount)
             && BigDecimal::of($amount)->isEqualTo($support->amount);
 
-        if ($matchesDonation && is_string($reference) && filled($reference) && $support->recordCompletedPayment($reference)) {
+        if ($matchesDonation && is_string($reference) && filled($reference) && $support->recordCompletedPayment($reference, $payerPhone)) {
             return redirect()->to($support->receiptUrl(), 303);
         }
 

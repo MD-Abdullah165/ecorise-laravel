@@ -29,6 +29,11 @@
                 <input type="number" name="amount" id="amount" step="0.01" min="{{ $minAmount }}" max="{{ $maxAmount }}" inputmode="decimal" value="{{ old('amount') }}" placeholder="0.00" aria-describedby="amount-hint" required>
                 <small id="amount-hint">Minimum donation ৳{{ number_format($minAmount) }}</small>
             </div>
+            <div class="field">
+                <label for="donor-phone">Contact phone number</label>
+                <input type="tel" name="donor_phone" id="donor-phone" autocomplete="tel" inputmode="tel" maxlength="16" pattern="[+]?[0-9]{7,15}" value="{{ old('donor_phone', auth()->user()->contact) }}" placeholder="01XXXXXXXXX" aria-describedby="phone-hint" required>
+                <small id="phone-hint">Saved with your donation for the administrator's records.</small>
+            </div>
             <p class="secondary-copy">bKash Sandbox uses test wallets and no real money.</p>
             <button class="button button-full" type="submit">Continue to bKash <span aria-hidden="true">↗</span></button>
         </form>

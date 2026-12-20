@@ -6,9 +6,12 @@
     <div class="page-heading page-heading-row">
         <div>
             <h1>Donations</h1>
-            <p>Look up payments by reference, status, or date.</p>
+            <p>Look up payments by campaign, transaction number, status, or date.</p>
         </div>
-        <a class="button button-outline" href="{{ route('admin.donations.export', $filters) }}">Export CSV</a>
+        <div class="row-actions">
+            <a class="button button-outline" href="{{ route('admin.donations.export', $filters) }}">Export CSV</a>
+            <a class="button" href="{{ route('admin.reports.index', Arr::only($filters, ['campaign_id', 'from', 'to'])) }}">Collection reports</a>
+        </div>
     </div>
 
     <x-notice />
@@ -17,6 +20,15 @@
         <div class="field">
             <label for="reference">Payment reference</label>
             <input id="reference" name="reference" type="search" maxlength="100" value="{{ $filters['reference'] ?? '' }}" placeholder="EcoRise or provider reference">
+        </div>
+        <div class="field">
+            <label for="campaign-id">Campaign</label>
+            <select id="campaign-id" name="campaign_id">
+                <option value="">All campaigns</option>
+                @foreach ($campaigns as $campaign)
+                    <option value="{{ $campaign->id }}" @selected((int) ($filters['campaign_id'] ?? 0) === $campaign->id)>{{ $campaign->title }}{{ $campaign->archived_at ? ' (Archived)' : '' }}</option>
+                @endforeach
+            </select>
         </div>
         <div class="field">
             <label for="status">Status</label>
@@ -51,7 +63,7 @@
             <div class="table-scroll" tabindex="0" role="region" aria-label="Payment records">
                 <table>
                     <thead>
-                        <tr><th scope="col">Reference</th><th scope="col">Donor</th><th scope="col">Campaign</th><th scope="col">Amount</th><th scope="col">Status</th><th scope="col">Date</th></tr>
+                        <tr><th scope="col">Reference / transaction number</th><th scope="col">Donor</th><th scope="col">Phone number</th><th scope="col">Campaign</th><th scope="col">Amount</th><th scope="col">Status</th><th scope="col">Date</th></tr>
                     </thead>
                     <tbody>
                         @foreach ($donations as $donation)
@@ -63,6 +75,8 @@
                                     @endif
                                 </td>
                                 <td>{{ $donation->user->name }}</td>
+                                @php($phone = $donation->reportPhone())
+                                <td class="nowrap">{{ $phone['number'] ?? '—' }}<small>{{ $phone['source'] ?? 'Unavailable' }}</small></td>
                                 <td>{{ $donation->campaign->title }}</td>
                                 <td class="nowrap">{{ $donation->currency }} {{ number_format((float) $donation->amount, 2) }}</td>
                                 <td>

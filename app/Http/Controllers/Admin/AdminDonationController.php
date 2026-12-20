@@ -4,42 +4,45 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\FilterDonationsRequest;
+use App\Models\Campaign;
 use App\Models\Support;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\View\View;
+use Illuminate\Http\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AdminDonationController extends Controller
 {
-    public function index(FilterDonationsRequest $request): View
+    public function index(FilterDonationsRequest $request): Response
     {
         $filters = $request->validated();
         $donations = $this->matchingDonations($filters)
-            ->with('user:id,name', 'campaign:id,title')
+            ->with('user:id,name,contact', 'campaign:id,title')
             ->latest('supported_at')
             ->orderByDesc('id')
             ->paginate(20)
             ->withQueryString();
 
-        return view('admin.donations.index', [
+        return response()->view('admin.donations.index', [
             'donations' => $donations,
             'filters' => $filters,
             'statuses' => Support::STATUSES,
-        ]);
+            'campaigns' => Campaign::orderBy('title')->get(['id', 'title', 'archived_at']),
+        ])->header('Cache-Control', 'private, no-store');
     }
 
     public function export(FilterDonationsRequest $request): StreamedResponse
     {
-        $query = $this->matchingDonations($request->validated());
+        $query = $this->matchingDonations($request->validated())->with('user:id,contact');
         $timezone = config('app.display_timezone');
 
         return response()->streamDownload(function () use ($query, $timezone) {
             $output = fopen('php://output', 'w');
 
-            fputcsv($output, ['Reference', 'Provider reference', 'Member ID', 'Campaign ID', 'Amount', 'Currency', 'Status', 'Gateway', 'Date'], escape: '');
+            fputcsv($output, ['Reference', 'Provider reference', 'Member ID', 'Campaign ID', 'Amount', 'Currency', 'Status', 'Gateway', 'Date', 'Phone', 'Phone source'], escape: '');
 
             foreach ($query->lazyById(500) as $donation) {
+                $phone = $donation->reportPhone();
                 fputcsv($output, [
                     $this->csvText($donation->tran_id),
                     $this->csvText($donation->bank_tran_id),
@@ -50,6 +53,8 @@ class AdminDonationController extends Controller
                     $donation->status,
                     $this->csvText($donation->payment_gateway),
                     $donation->supported_at->copy()->timezone($timezone)->toIso8601String(),
+                    $this->csvPhone($phone['number']),
+                    $phone['source'],
                 ], escape: '');
             }
 
@@ -61,6 +66,10 @@ class AdminDonationController extends Controller
     {
         $timezone = config('app.display_timezone');
         $query = Support::query();
+
+        if ($campaignId = $filters['campaign_id'] ?? null) {
+            $query->where('campaign_id', $campaignId);
+        }
 
         $reference = $filters['reference'] ?? null;
 
@@ -91,5 +100,12 @@ class AdminDonationController extends Controller
         $value = trim((string) $value);
 
         return preg_match('/\A[A-Za-z0-9][A-Za-z0-9._-]*\z/', $value) === 1 ? $value : '';
+    }
+
+    private function csvPhone(?string $number): string
+    {
+        $number = trim((string) $number);
+
+        return preg_match('/^\\+?[0-9][0-9 ()-]{6,19}$/D', $number) ? "'".$number : '';
     }
 }

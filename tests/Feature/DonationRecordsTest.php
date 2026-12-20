@@ -50,9 +50,9 @@ class DonationRecordsTest extends TestCase
         $filters = ['status' => 'completed', 'from' => '2026-01-02', 'to' => '2026-01-02'];
 
         $this->actingAs($admin)->get(route('admin.donations.index', $filters))->assertOk()
-            ->assertSee($visible->tran_id)->assertDontSee('BEFORE-DAY')->assertDontSee('AFTER-DAY')->assertDontSee('WRONG-STATUS');
+            ->assertSee($visible->tran_id)->assertDontSee('BANK-BEFORE-DAY')->assertDontSee('BANK-AFTER-DAY')->assertDontSee('BANK-WRONG-STATUS');
         $this->get(route('admin.donations.index', ['reference' => 'BANK-VISIBLE']))
-            ->assertOk()->assertSee('VISIBLE')->assertDontSee('BEFORE-DAY');
+            ->assertOk()->assertSee('BANK-VISIBLE')->assertDontSee('BANK-BEFORE-DAY');
         $this->get(route('admin.donations.index', ['from' => '2026-01-03', 'to' => '2026-01-02']))
             ->assertRedirect(route('admin.donations.index'))->assertSessionHasErrors('to');
 

@@ -178,6 +178,9 @@ td small { display: block; margin-top: 4px; color: var(--muted); overflow-wrap: 
 .filter-form .field:first-child { flex-basis: 225px; }
 .filter-form > .text-link { margin: 0 4px 10px; }
 .history-filter .field { width: min(100%, 195px); }
+.report-note { margin: -4px 0 20px; }
+.report-sections { display: grid; gap: 22px; }
+.report-reference { min-width: 160px; overflow-wrap: anywhere; }
 .saved-card-action { margin-top: 10px; }
 .receipt-help { margin-bottom: 18px; color: var(--muted); font-size: .875rem; }
 
