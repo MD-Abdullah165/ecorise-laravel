@@ -8,6 +8,8 @@ EcoRise is a Laravel 12 application for environmental crowdfunding in Bangladesh
 
 ![EcoRise homepage](docs/screenshots/public/homepage.jpg)
 
+![Admin collection reports](docs/screenshots/admin/reports/campaign-totals.jpg)
+
 ## Local setup
 
 Use PHP 8.2 or later, Composer, and MySQL or MariaDB. EcoRise uses Blade and plain CSS, so there is no frontend build step.
