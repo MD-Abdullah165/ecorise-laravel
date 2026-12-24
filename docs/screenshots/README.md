@@ -56,3 +56,16 @@ These screenshots use sample records in a local preview. Payment screens show bK
 | Excel transactions sheet | [Open screenshot](admin/reports/excel-transactions.jpg) |
 | PDF campaign and daily totals | [Open screenshot](admin/reports/pdf-campaign-and-daily-totals.png) |
 | PDF transaction details | [Open screenshot](admin/reports/pdf-transactions.png) |
+
+## Demo donation exports
+
+This example uses seven fictional bKash Sandbox records across three campaigns. The CSV shows all seven records, including one pending and one failed donation. The Excel report shows five completed donations totaling BDT 5,000.00 in test funds.
+
+| View | Screenshot |
+| --- | --- |
+| Admin donation register | [Open screenshot](admin/reports/demo-donation-register.png) |
+| Admin collection report | [Open screenshot](admin/reports/demo-collection-report.png) |
+| CSV donation export preview | [Open screenshot](admin/reports/demo-csv-export.png) |
+| Excel campaign totals preview | [Open screenshot](admin/reports/demo-campaign-totals-export.png) |
+| Excel daily collections preview | [Open screenshot](admin/reports/demo-daily-collections-export.png) |
+| Excel transactions preview | [Open screenshot](admin/reports/demo-transactions-export.png) |
